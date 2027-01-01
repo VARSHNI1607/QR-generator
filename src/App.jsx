@@ -29,12 +29,12 @@ function App() {
   const [wifiPassword, setWifiPassword] = useState('')
   const [wifiSecurity, setWifiSecurity] = useState('WPA')
 
-  // Recent QR codes
-  const [recentQRs, setRecentQRs] = useState(() => {
-    const saved = localStorage.getItem('recentQRs')
-
-    return saved ? JSON.parse(saved) : []
-  })
+const [recentQRs, setRecentQRs] = useState(() => {
+  const saved = JSON.parse(localStorage.getItem('recentQRs') || '[]')
+  const safe = saved.filter((qr) => qr.type !== 'Wi-Fi')
+  localStorage.setItem('recentQRs', JSON.stringify(safe))
+  return safe
+})
 
   // ---------------- VALIDATION ----------------
 
@@ -164,7 +164,7 @@ function App() {
   // ---------------- SAVE TO RECENT ----------------
 
   const saveToRecent = () => {
-    if (!qrValue || validationError) {
+      if (qrType === 'Wi-Fi' || !qrValue || validationError) {
       return
     }
 
@@ -566,12 +566,14 @@ function App() {
                 Download PNG
               </button>
 
-              <button
-                className="save-button"
-                onClick={saveToRecent}
-              >
-                Save to Recent
-              </button>
+        {qrType !== 'Wi-Fi' && (
+                <button
+                  className="save-button"
+                  onClick={saveToRecent}
+                >
+                  Save to Recent
+                </button>
+              )}
             </>
           ) : (
             <>
